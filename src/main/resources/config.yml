@@ -96,3 +96,11 @@ finale:
   url: 'https://youtube.com/shorts/0YWVWEZJqdQ'
   screen-blocks: 24
   screen-seconds: 90
+
+video:
+  # Resource pack with the frames and sound, sent to players when they join.
+  pack-url: 'https://raw.githubusercontent.com/triotreat03-ux/ShadowFireCelebration/ca351ad020ee5264c2afb8ba2b6c2631012a830c/pack/ShadowFireVideo.zip'
+  pack-sha1: '588c14fc03abea83f5e88817c5b830ace564106f'
+  frames: 452
+  fps: 15
+  scale: 1.25

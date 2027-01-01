@@ -8,9 +8,9 @@ import org.bukkit.command.*;
 import org.bukkit.entity.Player;
 
 final class Commands implements TabExecutor {
-    private static final List<String> ALL = List.of("help", "finale", "start", "end", "countdown", "gifts", "speedrun",
+    private static final List<String> ALL = List.of("help", "video", "finale", "start", "end", "countdown", "gifts", "speedrun",
             "chaos", "tree", "stats", "reload", "setup", "show", "story", "followers");
-    private static final Set<String> ADMIN = Set.of("finale", "start", "end", "countdown", "chaos", "reload", "setup", "show", "story", "followers");
+    private static final Set<String> ADMIN = Set.of("video", "finale", "start", "end", "countdown", "chaos", "reload", "setup", "show", "story", "followers");
     private static final List<String> SETUP = List.of("stage", "arena1", "arena2", "gifts", "giftboard", "tree",
             "monument", "run", "followers", "auto", "clear");
     private final ShadowFireCelebration plugin;
@@ -29,6 +29,13 @@ final class Commands implements TabExecutor {
         }
         String arg = a.length > 1 ? a[1].toLowerCase(Locale.ROOT) : "";
         switch (sub) {
+            case "video" -> {
+                if (arg.equals("stop")) plugin.video.stop();
+                else if (plugin.location("stage") != null) plugin.video.play(plugin.location("stage"));
+                else if (s instanceof Player p)
+                    plugin.video.play(p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(14)));
+                else plugin.tell(s, "players-only");
+            }
             case "finale" -> plugin.finale();
             case "start" -> plugin.sky.start(number(arg, 0));
             case "end" -> {
