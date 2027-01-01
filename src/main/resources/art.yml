@@ -1,0 +1,50 @@
+sign:
+  text: "\ue000\uf801\ue001\uf801"
+  width: 512
+  below: 0
+  bytes: 0
+logo:
+  text: "\ue002\uf801"
+  width: 187
+  below: 0
+  bytes: 54069
+banner:
+  text: "\ue003\uf801\ue004\uf801\ue005\uf801\ue006\uf801\ue007\uf801\uf802\ue008\uf801\ue009\uf801\ue00a\uf801\ue00b\uf801\ue00c\uf801"
+  width: 1135
+  below: 148
+  bytes: 410927
+"1":
+  text: "\ue00d\uf801\ue00e\uf801"
+  width: 408
+  below: 0
+  bytes: 197137
+"2":
+  text: "\ue00f\uf801\ue010\uf801"
+  width: 404
+  below: 0
+  bytes: 183522
+"3":
+  text: "\ue011\uf801\ue012\uf801"
+  width: 416
+  below: 0
+  bytes: 181365
+"4":
+  text: "\ue013\uf801\ue014\uf801"
+  width: 422
+  below: 0
+  bytes: 200756
+"5":
+  text: "\ue015\uf801\ue016\uf801"
+  width: 432
+  below: 0
+  bytes: 165736
+"6":
+  text: "\ue017\uf801\ue018\uf801"
+  width: 432
+  below: 0
+  bytes: 165467
+"10":
+  text: "\ue019\uf801"
+  width: 187
+  below: 0
+  bytes: 54069
