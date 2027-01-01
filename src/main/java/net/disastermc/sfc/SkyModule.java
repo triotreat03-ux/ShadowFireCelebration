@@ -31,6 +31,7 @@ final class SkyModule implements Listener {
 
     void start(int seconds) {
         stop();
+        plugin.stopFinale();
         secondsLeft = seconds > 0 ? seconds : plugin.cfg.getInt("celebration.duration-seconds", 600);
         plugin.broadcast("celebration.started");
         plugin.titleAll("celebration.titles", "followers", plugin.legacy.followers());
@@ -48,6 +49,7 @@ final class SkyModule implements Listener {
                 stop();
                 plugin.chaos.stop();
                 plugin.broadcast("celebration.ended");
+                plugin.finale();
             }
         }), 0L, 20L);
     }

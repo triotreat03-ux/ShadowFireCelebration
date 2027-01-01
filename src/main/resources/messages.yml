@@ -126,3 +126,18 @@ help:
     - '&c/sfc chaos [event|random|stop]'
     - '&c/sfc tree pending|approve|deny|remove <id>'
     - '&c/sfc setup ... &7| &c/sfc reload &7| &c/sfc gifts reset confirm'
+
+finale:
+  title:
+    title: '&4&lTHANK YOU'
+    subtitle: '&fOne last ShadowFire Short'
+  link: '&4&lShadowFire &8» &f&nTap here to watch the Short'
+cake:
+  placed: 'Cake placed. Use /cake remove to take it away.'
+  removed: 'Cake removed.'
+  top: '&4&l2K SPECIAL'
+  bottom: '&f&lHAPPY NEW YEAR'
+  knife: '&4ShadowFire Cake Knife'
+  slice: '&fShadowFire Cake Slice'
+  ate: '&cYum! &fHappy New Year!'
+  cut: '&fYou cut a slice.'

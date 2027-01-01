@@ -88,7 +88,7 @@ final class ShowModule {
             boolean gif = name.endsWith(".gif");
             if (!gif && !name.endsWith(".png") && !name.endsWith(".jpg") && !name.endsWith(".jpeg")) continue;
             try {
-                int cols = Math.max(8, Math.min(96, plugin.cfg.getInt(gif ? "show.video-columns" : "show.logo-pixels", gif ? 48 : 80)));
+                int cols = Math.max(8, Math.min(128, plugin.cfg.getInt(gif ? "show.video-columns" : "show.logo-pixels", gif ? 64 : 112)));
                 List<BufferedImage> raw = gif ? gifFrames(f, Math.max(1, plugin.cfg.getInt("show.max-frames", 120))) : List.of();
                 if (!gif) {
                     BufferedImage image = ImageIO.read(f);
@@ -198,7 +198,7 @@ final class ShowModule {
     }
 
     /** One coloured character per pixel. Transparent areas become black. */
-    private Component text(BufferedImage source, int cols, int rows) {
+    Component text(BufferedImage source, int cols, int rows) {
         BufferedImage small = new BufferedImage(cols, rows, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = small.createGraphics();
         // Area averaging keeps edges and lettering clearer than plain resizing.

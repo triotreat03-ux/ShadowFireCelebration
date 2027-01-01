@@ -8,9 +8,9 @@ import org.bukkit.command.*;
 import org.bukkit.entity.Player;
 
 final class Commands implements TabExecutor {
-    private static final List<String> ALL = List.of("help", "start", "end", "countdown", "gifts", "speedrun",
+    private static final List<String> ALL = List.of("help", "finale", "start", "end", "countdown", "gifts", "speedrun",
             "chaos", "tree", "stats", "reload", "setup", "show", "story", "followers");
-    private static final Set<String> ADMIN = Set.of("start", "end", "countdown", "chaos", "reload", "setup", "show", "story", "followers");
+    private static final Set<String> ADMIN = Set.of("finale", "start", "end", "countdown", "chaos", "reload", "setup", "show", "story", "followers");
     private static final List<String> SETUP = List.of("stage", "arena1", "arena2", "gifts", "giftboard", "tree",
             "monument", "run", "followers", "auto", "clear");
     private final ShadowFireCelebration plugin;
@@ -29,6 +29,7 @@ final class Commands implements TabExecutor {
         }
         String arg = a.length > 1 ? a[1].toLowerCase(Locale.ROOT) : "";
         switch (sub) {
+            case "finale" -> plugin.finale();
             case "start" -> plugin.sky.start(number(arg, 0));
             case "end" -> {
                 plugin.countdown.stop();
@@ -37,6 +38,7 @@ final class Commands implements TabExecutor {
                 plugin.sky.stop();
                 plugin.showModule.stop();
                 plugin.broadcast("celebration.ended");
+                plugin.finale();
             }
             case "countdown" -> countdown(s, arg);
             case "story" -> {
@@ -167,6 +169,8 @@ final class Commands implements TabExecutor {
         plugin.gifts.remove();
         plugin.treeModule.remove();
         plugin.legacy.remove();
+        plugin.stopFinale();
+        plugin.cake.remove();
         plugin.loadAll();
         plugin.chaos.reload();
         plugin.gifts.ensure();

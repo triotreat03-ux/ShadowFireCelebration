@@ -8,7 +8,14 @@ commands:
     description: ShadowFire celebration
     usage: /sfcelebration help
     aliases: [sfc]
+  cake:
+    description: Place or remove the ShadowFire cake
+    usage: /cake [remove]
+    permission: sfc.cake
 permissions:
+  sfc.cake:
+    description: Place the celebration cake
+    default: op
   sfc.use:
     description: Player features
     default: true

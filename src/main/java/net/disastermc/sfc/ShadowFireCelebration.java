@@ -47,6 +47,9 @@ public final class ShadowFireCelebration extends JavaPlugin {
     ArenaModule arena;
     StoryModule story;
     FollowerModule follow;
+    CakeModule cake;
+    ShowModule finaleScreen;
+    private org.bukkit.scheduler.BukkitTask finaleTask;
 
     @Override
     public void onEnable() {
@@ -67,6 +70,12 @@ public final class ShadowFireCelebration extends JavaPlugin {
         story = new StoryModule(this);
         follow = new FollowerModule(this);
         getServer().getPluginManager().registerEvents(story, this);
+        finaleScreen = new ShowModule(this);
+        cake = new CakeModule(this);
+        getServer().getPluginManager().registerEvents(cake, this);
+        PluginCommand cakeCommand = Objects.requireNonNull(getCommand("cake"));
+        cakeCommand.setExecutor(cake);
+        cakeCommand.setTabCompleter(cake);
 
         for (var listener : List.of(sky, countdown, gifts, speedrun, chaos))
             getServer().getPluginManager().registerEvents(listener, this);
@@ -81,6 +90,7 @@ public final class ShadowFireCelebration extends JavaPlugin {
             safely("gifts", gifts::ensure);
             safely("tree", treeModule::ensure);
             safely("monument", legacy::ensure);
+            safely("cake", cake::ensure);
         }, 40L, 100L);
     }
 
@@ -93,11 +103,37 @@ public final class ShadowFireCelebration extends JavaPlugin {
         safely("show", showModule::stop);
         safely("story", story::stop);
         safely("followers", follow::stop);
+        safely("finale", this::stopFinale);
+        safely("cake", cake::remove);
         safely("sky", sky::stop);
         safely("gifts", gifts::remove);
         safely("tree", treeModule::remove);
         safely("monument", legacy::remove);
         getServer().getScheduler().cancelTasks(this);
+    }
+
+    /** Ending of the celebration: a link to the Short, and the video screen if video.gif is there. */
+    void finale() {
+        stopFinale();
+        String url = cfg.getString("finale.url", "");
+        titleAll("finale.title");
+        soundAll("start");
+        if (url.startsWith("https://"))
+            Bukkit.broadcast(msg("finale.link").clickEvent(net.kyori.adventure.text.event.ClickEvent.openUrl(url)));
+        File video = new File(getDataFolder(), "media/story/video.gif");
+        Location stage = location("stage");
+        if (video.isFile() && stage != null) {
+            stage.getWorld().getChunkAt(stage);
+            finaleScreen.play(video, stage.clone().add(0, 2, 0), cfg.getDouble("finale.screen-blocks", 24), null);
+            finaleTask = getServer().getScheduler().runTaskLater(this, this::stopFinale,
+                    20L * cfg.getInt("finale.screen-seconds", 90));
+        }
+    }
+
+    void stopFinale() {
+        if (finaleTask != null) finaleTask.cancel();
+        finaleTask = null;
+        finaleScreen.stop();
     }
 
     /** Keeps one module's failure from breaking the others. */

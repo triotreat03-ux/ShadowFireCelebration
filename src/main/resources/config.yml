@@ -48,7 +48,7 @@ show:
   logo-blocks: 46
   banner-blocks: 76
   # Detail. Higher is sharper but costs FPS and bandwidth (logo max 96, banner max 160)
-  logo-pixels: 96
+  logo-pixels: 112
   banner-pixels: 160
   # Extra copies that hide the lines between pixels (0-3). Lower it if players lag.
   gap-layers: 3
@@ -91,3 +91,8 @@ instagram:
   # Keep this private. Token of the ShadowFire Instagram professional (Business or Creator) account.
   access-token: ''
   check-seconds: 120
+
+finale:
+  url: 'https://youtube.com/shorts/0YWVWEZJqdQ'
+  screen-blocks: 24
+  screen-seconds: 90
