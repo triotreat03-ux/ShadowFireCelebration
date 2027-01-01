@@ -74,8 +74,10 @@ final class CakeModule implements TabExecutor, Listener {
             double yaw = Math.toRadians(side * 90);
             Location face = base.clone().add(-Math.sin(yaw) * 2.52, 0, Math.cos(yaw) * 2.52);
             face.setYaw(side * 90);
+            int before = parts.size();
             writing(face.clone().add(0, 0.52, 0), plugin.msg("cake.top"));
             writing(face.clone().add(0, 0.14, 0), plugin.msg("cake.bottom"));
+            sharp(face.clone().add(0, 0.05, 0), "sign", 2.4, Display.Billboard.FIXED, List.copyOf(parts.subList(before, parts.size())));
         }
         logo(base.clone().add(0, 3.6, 0));
 
@@ -119,7 +121,7 @@ final class CakeModule implements TabExecutor, Listener {
             int cols = 80, rows = 64;
             Component pixels = plugin.showModule.text(image, cols, rows);
             float scale = (float) (3.0 * 40 / (cols * 8));
-            parts.add(ShadowFireCelebration.spawn(at, TextDisplay.class, d -> {
+            TextDisplay blocks = ShadowFireCelebration.spawn(at, TextDisplay.class, d -> {
                 d.text(pixels);
                 d.setLineWidth(100_000);
                 d.setBillboard(Display.Billboard.VERTICAL);
@@ -127,10 +129,22 @@ final class CakeModule implements TabExecutor, Listener {
                 d.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
                 d.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(), new org.joml.AxisAngle4f(),
                         new org.joml.Vector3f(scale, scale, scale), new org.joml.AxisAngle4f()));
-            }));
+            });
+            parts.add(blocks);
+            if (plugin.video.hasArt("logo", file.length())) sharp(at, "logo", 3.0, Display.Billboard.VERTICAL, List.of(blocks));
         } catch (Exception e) {
             plugin.getLogger().warning("Could not draw the cake logo: " + e.getMessage());
         }
+    }
+
+    private void sharp(Location at, String key, double width, Display.Billboard billboard, List<Entity> fallback) {
+        TextDisplay d = plugin.video.art(at, key, fallback);
+        float s = plugin.video.artScale(key, width);
+        d.setBillboard(billboard);
+        d.setRotation(at.getYaw(), 0);
+        d.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(0, plugin.video.artLift(key, s), 0),
+                new org.joml.AxisAngle4f(), new org.joml.Vector3f(s, s, s), new org.joml.AxisAngle4f()));
+        parts.add(d);
     }
 
     void remove() {

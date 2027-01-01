@@ -1,11 +1,16 @@
 package net.disastermc.sfc;
 
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -22,6 +27,7 @@ final class VideoModule implements Listener {
     private static final UUID PACK = UUID.nameUUIDFromBytes("sfc-video".getBytes());
     private static final String SOUND = "sfc:short";
     private static final Key FONT = Key.key("sfc", "video");
+    private static final Key ART = Key.key("sfc", "art");
 
     private final ShadowFireCelebration plugin;
     private final Set<UUID> loaded = new HashSet<>();
@@ -29,16 +35,64 @@ final class VideoModule implements Listener {
     private TextDisplay screen;
     private Chunk held;
 
+    private final YamlConfiguration art, pack;
+
     VideoModule(ShadowFireCelebration plugin) {
         this.plugin = plugin;
+        this.art = jarYaml("art.yml");
+        this.pack = jarYaml("pack.yml");
         Bukkit.getOnlinePlayers().forEach(this::offer);
     }
 
+    /** Read from the jar, so that an old config.yml can never point at an old pack. */
+    private YamlConfiguration jarYaml(String name) {
+        try (var in = plugin.getResource(name)) {
+            return YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     private void offer(Player p) {
-        String url = plugin.cfg.getString("video.pack-url", ""), sha = plugin.cfg.getString("video.pack-sha1", "");
-        if (!url.startsWith("https://") || sha.length() != 40) return;
-        p.addResourcePack(PACK, url, HexFormat.of().parseHex(sha),
-                "Download the ShadowFire video (36 MB) to watch it with sound", false);
+        p.addResourcePack(PACK, pack.getString("url"), HexFormat.of().parseHex(pack.getString("sha1")),
+                "ShadowFire HD pack (38 MB): video with sound, sharp pictures and text", false);
+    }
+
+    /** True if the pack has a sharp copy of this picture. A replaced file has a different size. */
+    boolean hasArt(String key, long bytes) {
+        return art.contains(key) && art.getLong(key + ".bytes") == bytes;
+    }
+
+    /**
+     * Adds a sharp picture for players with the pack and hides the fallback from them.
+     * The caller positions and scales the returned display using artScale and artLift.
+     */
+    TextDisplay art(Location at, String key, Collection<? extends Entity> fallback) {
+        Component text = Component.text(art.getString(key + ".text"), NamedTextColor.WHITE).font(ART);
+        TextDisplay display = ShadowFireCelebration.spawn(at, TextDisplay.class, d -> {
+            d.setVisibleByDefault(false);
+            d.text(text);
+            d.setLineWidth(100_000);
+            d.setBillboard(Display.Billboard.VERTICAL);
+            d.setBrightness(new Display.Brightness(15, 15));
+            d.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+            d.setViewRange(8f);
+        });
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!loaded.contains(p.getUniqueId())) continue;
+            p.showEntity(plugin, display);
+            fallback.forEach(e -> p.hideEntity(plugin, e));
+        }
+        return display;
+    }
+
+    float artScale(String key, double blocks) {
+        return (float) (blocks * 40 / art.getInt(key + ".width"));
+    }
+
+    /** How far the picture reaches below the display's position, in blocks. */
+    float artLift(String key, float scale) {
+        return art.getInt(key + ".below") * scale / 40;
     }
 
     @EventHandler
@@ -49,8 +103,10 @@ final class VideoModule implements Listener {
     @EventHandler
     public void status(PlayerResourcePackStatusEvent e) {
         if (!PACK.equals(e.getID())) return;
-        if (e.getStatus() == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) loaded.add(e.getPlayer().getUniqueId());
-        else loaded.remove(e.getPlayer().getUniqueId());
+        if (e.getStatus() == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) {
+            loaded.add(e.getPlayer().getUniqueId());
+            plugin.cake.remove(); // rebuilt within seconds, now with the sharp pictures
+        } else loaded.remove(e.getPlayer().getUniqueId());
     }
 
     @EventHandler

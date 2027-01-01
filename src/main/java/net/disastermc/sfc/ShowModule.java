@@ -29,7 +29,7 @@ import org.w3c.dom.Node;
 
 /** Logos, banners and a GIF "video" from plugins/ShadowFireCelebration/media rise out of the ground. */
 final class ShowModule {
-    private record Media(String name, List<Component> frames, int cols, int rows) {}
+    private record Media(String name, List<Component> frames, int cols, int rows, long bytes) {}
 
     private final ShadowFireCelebration plugin;
     private final List<Entity> screens = new ArrayList<>();
@@ -102,7 +102,7 @@ final class ShowModule {
                 double ratio = plugin.cfg.getDouble("show.pixel-ratio", 0.8);
                 int w = raw.get(0).getWidth(), h = raw.get(0).getHeight();
                 int rows = Math.max(1, Math.min(96, (int) Math.round(columns * ratio * h / w)));
-                out.add(new Media(name, raw.stream().map(i -> text(i, columns, rows)).toList(), columns, rows));
+                out.add(new Media(name, raw.stream().map(i -> text(i, columns, rows)).toList(), columns, rows, f.length()));
             } catch (Exception e) {
                 plugin.getLogger().warning("Could not read media file " + f.getName() + ": " + e.getMessage());
             }
@@ -136,7 +136,7 @@ final class ShowModule {
         if (!ShadowFireCelebration.loaded(at)) return;
         int cols = Math.max(8, Math.min(160, plugin.cfg.getInt("show.banner-pixels", 144)));
         int rows = Math.max(1, Math.min(96, (int) Math.round(cols * plugin.cfg.getDouble("show.pixel-ratio", 0.8) * image.getHeight() / image.getWidth())));
-        screen(new Media("card", List.of(text(image, cols, rows)), cols, rows), at, width, 0, 1);
+        screen(new Media("card", List.of(text(image, cols, rows)), cols, rows, -1), at, width, 0, 1);
     }
 
     /** Evenly sampled, fully composited GIF frames. */
@@ -290,6 +290,7 @@ final class ShowModule {
         // A second copy, shifted a little and placed behind, fills the gaps between the characters.
         int layers = m.frames().size() > 1 ? 1 : 1 + Math.max(0, Math.min(3, plugin.cfg.getInt("show.gap-layers", 2)));
         float shift = 2f * scale / 40;
+        List<Entity> blocks = new ArrayList<>();
         for (int layer = 0; layer < layers; layer++) {
             TextDisplay screen = ShadowFireCelebration.spawn(at, TextDisplay.class, d -> {
                 d.text(m.frames().get(0));
@@ -302,9 +303,17 @@ final class ShowModule {
                 d.setDisplayHeight(lift + height + 2);
             });
             screens.add(screen);
+            blocks.add(screen);
             float dx = layer == 1 || layer == 2 ? shift : 0, dy = layer == 1 || layer == 3 ? shift : 0;
             rise(screen, scale, height, lift, seconds, dx, dy, -0.04f * layer);
             if (m.frames().size() > 1) animate(screen, m.frames(), seconds);
+        }
+        String key = m.name().replaceFirst("\\.[a-z]+$", "");
+        if (plugin.video.hasArt(key, m.bytes())) {
+            TextDisplay sharp = plugin.video.art(at, key, blocks);
+            screens.add(sharp);
+            float s = plugin.video.artScale(key, width), below = plugin.video.artLift(key, s);
+            rise(sharp, s, height, lift + below, seconds);
         }
         return height;
     }
