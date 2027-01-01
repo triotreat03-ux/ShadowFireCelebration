@@ -1,0 +1,93 @@
+celebration:
+  duration-seconds: 600
+  hologram-height: 70
+  hologram-scale: 10
+fireworks:
+  colors: ['B00000', 'FFFFFF', 'C0C0C0']
+  per-volley: 8
+  seconds-between-volleys: 2
+  radius: 40
+countdown:
+  default-seconds: 60
+  # Used by /sfc countdown midnight. "system" = the server's clock, or e.g. Asia/Kolkata
+  timezone: system
+  announce-at: [3600, 1800, 600, 300, 60, 30]
+  start-celebration: true
+  pillar-radius: 7.5
+  transformation-seconds: 300
+gifts:
+  only-during-celebration: false
+  box-materials: [RED_CONCRETE, BLACK_CONCRETE, WHITE_CONCRETE, LIGHT_GRAY_CONCRETE]
+  ribbon-materials: [WHITE_CONCRETE, RED_CONCRETE, RED_CONCRETE, RED_CONCRETE]
+speedrun:
+  time-limit-seconds: 300
+  checkpoint-radius: 1.5
+tree:
+  max-length: 80
+  max-per-player: 2
+followers:
+  # Starting value only. Change it in game with /sfc setup followers <number>
+  current: 2000
+  goal: 2000
+  milestones: [2000]
+  goal-celebration-seconds: 300
+sounds:
+  start: ui.toast.challenge_complete
+  tick: block.note_block.hat
+  zero: entity.ender_dragon.growl
+  gift: entity.player.levelup
+  checkpoint: block.note_block.pling
+  finish: ui.toast.challenge_complete
+  chaos: block.note_block.bell
+  milestone: ui.toast.challenge_complete
+show:
+  after-countdown: true
+  rise-seconds: 6
+  # Size in blocks, and distance from the stage to the screens
+  screen-distance: 90
+  logo-blocks: 46
+  banner-blocks: 76
+  # Detail. Higher is sharper but costs FPS and bandwidth (logo max 96, banner max 160)
+  logo-pixels: 96
+  banner-pixels: 160
+  # Extra copies that hide the lines between pixels (0-3). Lower it if players lag.
+  gap-layers: 3
+  quiet-fireworks-seconds: 25
+  quote-after-seconds: 15
+  video-columns: 64
+  max-frames: 120
+  ticks-per-frame: 4
+  pixel-ratio: 0.8
+  pixel-char: "\u2588"
+story:
+  star: ShadowFireOG
+  # Screen width in blocks. Bigger = bigger pictures.
+  screen-blocks: 22
+  # Chapter number that shows the milestone card (0 = first, 8 = THE GRIND).
+  milestone-step: 8
+  milestone-title: 'THE GRIND'
+  # Each line is VALUE|LABEL. Add, remove or change lines here, then /sfc reload.
+  milestones:
+    - '2K|INSTAGRAM'
+    - '1.7K|YOUTUBE'
+    - '450|DISCORD'
+  # Sound event from a resource pack you host (for the video step). Empty = no sound.
+  video-sound: ''
+  
+  # Names of blocks 1 to 11. Pictures are media/story/1.png to 10.png, the video is media/story/video.gif
+  names:
+    - '&a&lTHE STARTING'
+    - '&e&lTHE CROWN'
+    - '&c&lTHE BATTLE'
+    - '&d&lCOUPLES ONLY - MOST VIRAL'
+    - '&b&lMANHUNT - MY FIRST INTRO'
+    - '&6&lINDIAMC - FIRST COLLAB'
+    - '&f&lTHE JOURNEY'
+    - '&f&lTHE FAMILY'
+    - '&f&lTHE GRIND'
+    - '&4&l2K ON INSTAGRAM'
+    - '&6&lTHE VIDEO'
+instagram:
+  # Keep this private. Token of the ShadowFire Instagram professional (Business or Creator) account.
+  access-token: ''
+  check-seconds: 120

@@ -1,0 +1,9 @@
+auto:
+  enabled: true
+  every-seconds: 180
+lowgravity: {enabled: true, duration-seconds: 30, cooldown-seconds: 120}
+speed: {enabled: true, duration-seconds: 30, cooldown-seconds: 120}
+fireworkrain: {enabled: true, duration-seconds: 30, cooldown-seconds: 180}
+disco: {enabled: true, duration-seconds: 30, cooldown-seconds: 120}
+chickens: {enabled: true, duration-seconds: 45, cooldown-seconds: 240, count: 12}
+snow: {enabled: true, duration-seconds: 45, cooldown-seconds: 120}

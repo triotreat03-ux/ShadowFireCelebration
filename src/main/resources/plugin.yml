@@ -1,0 +1,19 @@
+name: ShadowFireCelebration
+version: 1.0.0
+main: net.disastermc.sfc.ShadowFireCelebration
+api-version: '1.21'
+description: New Year 2027 and ShadowFireOG 2K celebration for DisasterMC
+commands:
+  sfcelebration:
+    description: ShadowFire celebration
+    usage: /sfcelebration help
+    aliases: [sfc]
+permissions:
+  sfc.use:
+    description: Player features
+    default: true
+  sfc.admin:
+    description: Run events, set up, moderate and reload
+    default: op
+    children:
+      sfc.use: true
